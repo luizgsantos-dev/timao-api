@@ -79,7 +79,12 @@ func TestRespostasBatemComOSchema(t *testing.T) {
 			url := exemplo(r.caminho)
 			rec := get(t, h, url)
 			var corpo any
-			if err := json.Unmarshal(rec.Body.Bytes(), &corpo); err != nil {
+			if rec.Code == http.StatusOK && r.doc.tipoConteudo == "text/html" {
+				if !strings.HasPrefix(rec.Header().Get("Content-Type"), "text/html") {
+					t.Fatalf("%s: Content-Type inesperado: %s", url, rec.Header().Get("Content-Type"))
+				}
+				corpo = rec.Body.String()
+			} else if err := json.Unmarshal(rec.Body.Bytes(), &corpo); err != nil {
 				t.Fatalf("%s: JSON inválido: %v", url, err)
 			}
 			esperado := r.doc.resposta
@@ -122,7 +127,7 @@ func TestDocumentoOpenAPI(t *testing.T) {
 		t.Fatalf("versão do OpenAPI: %v", spec["openapi"])
 	}
 	paths := spec["paths"].(map[string]any)
-	for _, p := range []string{"/", "/v1/partidas", "/v1/feminino/pessoas/{wikidata}", "/v1/feminino/idolas/aleatoria", "/v1/acervo"} {
+	for _, p := range []string{"/", "/app/", "/v1/partidas", "/v1/feminino/pessoas/{wikidata}", "/v1/feminino/idolas/aleatoria", "/v1/acervo"} {
 		if _, ok := paths[p]; !ok {
 			t.Errorf("faltou %s no documento", p)
 		}
