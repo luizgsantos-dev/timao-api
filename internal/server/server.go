@@ -83,9 +83,13 @@ func (s *Server) Handler() http.Handler {
 
 	front := web.Handler()
 	s.handle(mux, "GET /app/{$}", "", doc{resumo: "Página inicial do Timão",
-		resposta: schema{"type": "string", "description": "Página HTML."}, tipoConteudo: "text/html"}, front.ServeHTTP)
+		resposta: schema{"type": "string", "description": "Página HTML."}, tipoConteudo: "text/html"}, web.Pagina("index.html", "inicio", "Início"))
+	s.handle(mux, "GET /app/partidas/{$}", "", doc{resumo: "Página de partidas do Timão",
+		resposta: schema{"type": "string", "description": "Página HTML."}, tipoConteudo: "text/html"}, web.Pagina("partidas.html", "partidas", "Partidas"))
 	mux.Handle("GET /app/estilos.css", front)
+	mux.Handle("GET /app/comum.js", front)
 	mux.Handle("GET /app/inicio.js", front)
+	mux.Handle("GET /app/partidas.js", front)
 	mux.Handle("GET /app/fonts/{arquivo}", front)
 
 	s.registrarTime(mux, secaoMasculino)

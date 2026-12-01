@@ -1,28 +1,4 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Início | Timão</title>
-  <link rel="stylesheet" href="/app/estilos.css">
-  <script src="/app/inicio.js" defer></script>
-</head>
-<body>
-  <header class="faixa">
-    <div class="largura cabecalho">
-      <div class="marca">Timão <small>Não oficial</small></div>
-      <nav class="navegacao" aria-label="Navegação principal">
-        <a href="/app/" aria-current="page">Início</a>
-        <a href="/app/partidas/">Partidas</a>
-        <a href="/app/titulos/">Títulos</a>
-      </nav>
-      <div class="categoria" role="group" aria-label="Categoria">
-        <button type="button" data-categoria="masculino" aria-pressed="true">Masculino</button>
-        <button type="button" data-categoria="feminino" aria-pressed="false">Brabas</button>
-      </div>
-    </div>
-  </header>
-
+{{define "conteudo"}}
   <main class="largura inicio">
     <h1 class="so-leitor">Início</h1>
     <section class="jogos" aria-labelledby="titulo-jogos">
@@ -38,11 +14,4 @@
     <noscript>Ative o JavaScript para consultar os jogos e sortear um ídolo.</noscript>
   </main>
 
-  <footer>
-    <div class="largura rodape">
-      <p>Dados de fontes abertas: Wikidata (CC0), Wikipédia (CC BY-SA 4.0), openfootball (CC0), RSSSF (com crédito ao autor) e Brasil API. Site não oficial, sem ligação com o clube.</p>
-      <p><a href="/docs">Documentação da API</a> · <a href="https://github.com/luizgsantos-dev/timao-api#banco-de-dados">Fontes e licenças</a></p>
-    </div>
-  </footer>
-</body>
-</html>
+{{end}}

@@ -131,7 +131,7 @@ func grupo(caminho string) string {
 	case strings.HasPrefix(caminho, "/v1/feminino"):
 		return "Feminino"
 	case caminho == "/" || caminho == "/healthz" || strings.HasPrefix(caminho, "/v1/estadio") ||
-		caminho == "/v1/feriados" || caminho == "/v1/acervo" || caminho == "/openapi.json" || caminho == "/docs" || caminho == "/app/":
+		caminho == "/v1/feriados" || caminho == "/v1/acervo" || caminho == "/openapi.json" || caminho == "/docs" || strings.HasPrefix(caminho, "/app/"):
 		return "Geral"
 	default:
 		return "Masculino"

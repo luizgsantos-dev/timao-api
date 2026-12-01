@@ -1,8 +1,11 @@
-"use strict";
+import {
+  confronto, consultar, criarCartaz, elemento, lerCategoria, mostrarCategoria,
+  mostrarErro, observarCategoria, partesData, prefixos,
+} from "./comum.js";
 
 const categorias = {
   masculino: {
-    prefixo: "/v1",
+    prefixo: prefixos.masculino,
     idolos: "idolos",
     sorteio: "aleatorio",
     titulo: "Ídolo da Fiel",
@@ -12,7 +15,7 @@ const categorias = {
     erroIdolo: "Não deu para carregar o ídolo.",
   },
   feminino: {
-    prefixo: "/v1/feminino",
+    prefixo: prefixos.feminino,
     idolos: "idolas",
     sorteio: "aleatoria",
     titulo: "Ídola da Fiel",
@@ -23,101 +26,28 @@ const categorias = {
   },
 };
 
-const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const jogos = document.querySelector("#jogos");
 const estadoJogos = document.querySelector("#estado-jogos");
 const idolo = document.querySelector("#idolo");
 const tituloIdolo = document.querySelector("#titulo-idolo");
 const sortear = document.querySelector("#sortear");
-const botoesCategoria = document.querySelectorAll("[data-categoria]");
 let categoria;
 let requisicoes;
 let idoloAtual;
-
-function lerCategoria() {
-  try {
-    return localStorage.getItem("timao-categoria") === "feminino" ? "feminino" : "masculino";
-  } catch {
-    return "masculino";
-  }
-}
-
-function elemento(tag, classe, texto) {
-  const no = document.createElement(tag);
-  if (classe) no.className = classe;
-  if (texto !== undefined) no.textContent = texto;
-  return no;
-}
-
-class ErroAPI extends Error {
-  constructor(status) {
-    super(`A API respondeu ${status}.`);
-    this.status = status;
-  }
-}
-
-async function consultar(caminho, signal) {
-  const resposta = await fetch(caminho, { signal, cache: "no-store" });
-  if (!resposta.ok) throw new ErroAPI(resposta.status);
-  return resposta.json();
-}
-
-function mostrarErro(bloco, titulo, erro, tentar) {
-  let detalhe = erro.message;
-  if (erro.status === 503) {
-    detalhe = "A API respondeu 503: o banco ainda não está disponível.";
-  } else if (erro instanceof TypeError) {
-    detalhe = "Sem conexão com a API.";
-  } else if (!(erro instanceof ErroAPI)) {
-    detalhe = "A API enviou uma resposta inválida.";
-  }
-
-  const caixa = elemento("div", "erro");
-  const mensagem = elemento("p");
-  mensagem.append(elemento("strong", "", titulo), " ", detalhe);
-  const botao = elemento("button", "botao", "Tentar de novo");
-  botao.type = "button";
-  botao.addEventListener("click", tentar);
-  caixa.append(mensagem, botao);
-  bloco.append(caixa);
-}
-
-function dataDoJogo(jogo) {
-  const [, mes, dia] = jogo.data.split("-");
-  return { dia, mes: meses[Number(mes) - 1] };
-}
-
-function confronto(jogo) {
-  return jogo.mando === "casa"
-    ? `Corinthians × ${jogo.adversario}`
-    : `${jogo.adversario} × Corinthians`;
-}
 
 function feriado(jogo) {
   return elemento("span", "rotulo feriado", jogo.feriado ? `Feriado · ${jogo.feriado}` : "Feriado");
 }
 
 function cartaz(jogo) {
-  const { dia, mes } = dataDoJogo(jogo);
-  const bloco = elemento("div", "cartaz");
-  const quando = elemento("div", "quando");
-  const data = elemento("time", "", `${dia} ${mes}`);
-  data.dateTime = jogo.data;
-  quando.append(data, elemento("p", "", `${jogo.dia_semana} · ${jogo.horario || "Horário a definir"}`));
-
-  const meta = elemento("div", "meta");
-  const mando = jogo.mando === "casa" ? "Casa" : "Fora";
-  meta.append(
-    elemento("span", "", jogo.competicao),
-    elemento("span", "", jogo.local ? `${mando} · ${jogo.local}` : mando),
-  );
-  if (jogo.cai_em_feriado) meta.append(feriado(jogo));
-  bloco.append(quando, elemento("p", "confronto", confronto(jogo)), meta);
+  const detalhe = `${jogo.dia_semana} · ${jogo.horario || "Horário a definir"}`;
+  const bloco = criarCartaz(jogo, detalhe, jogo.competicao, jogo.local);
+  if (jogo.cai_em_feriado) bloco.querySelector(".meta").append(feriado(jogo));
   return bloco;
 }
 
 function linhaJogo(jogo) {
-  const { dia, mes } = dataDoJogo(jogo);
+  const { dia, mes } = partesData(jogo.data);
   const linha = elemento("li", "linha");
   const data = elemento("time", "dia", dia);
   data.dateTime = jogo.data;
@@ -234,15 +164,7 @@ function selecionarCategoria(novaCategoria) {
   requisicoes = new AbortController();
   categoria = novaCategoria;
 
-  try {
-    localStorage.setItem("timao-categoria", categoria);
-  } catch {
-    // A troca continua funcionando quando o navegador bloqueia o armazenamento.
-  }
-
-  for (const botao of botoesCategoria) {
-    botao.setAttribute("aria-pressed", botao.dataset.categoria === categoria);
-  }
+  mostrarCategoria(categoria);
   const time = categorias[categoria];
   tituloIdolo.textContent = time.titulo;
   idoloAtual = undefined;
@@ -251,8 +173,9 @@ function selecionarCategoria(novaCategoria) {
   carregarIdolo(time, requisicoes.signal);
 }
 
-for (const botao of botoesCategoria) {
-  botao.addEventListener("click", () => selecionarCategoria(botao.dataset.categoria));
-}
+observarCategoria(selecionarCategoria);
 sortear.addEventListener("click", () => carregarIdolo(categorias[categoria], requisicoes.signal));
 selecionarCategoria(lerCategoria());
+addEventListener("pageshow", (evento) => {
+  if (evento.persisted) selecionarCategoria(lerCategoria());
+});

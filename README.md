@@ -24,6 +24,8 @@ Documentação navegável (Swagger UI): <http://localhost:8080/docs>. O document
 
 Abra <http://localhost:8080/app/> para ver a Início, alternar entre Masculino e Brabas e sortear ídolos. Para testar o cartaz e a lista quando as datas do calendário de exemplo já tiverem passado, use `JOGOS_FILE` com jogos futuros das duas categorias.
 
+Com o acervo disponível, abra <http://localhost:8080/app/partidas/> para consultar as partidas. A URL guarda a categoria, os filtros e a página exibida. Use o link para compartilhar uma busca.
+
 Teste rápido:
 
 ```bash
@@ -96,6 +98,7 @@ O comando `go run ./cmd/importar` continua servindo para gerar o banco à mão. 
 | `GET /healthz` | Health check |
 | `GET /docs` | Documentação navegável (Swagger UI), nas cores do clube |
 | `GET /app/` | Início do front-end, com próximos jogos e sorteio de ídolos do masculino e das Brabas |
+| `GET /app/partidas/` | Partidas do acervo, com filtros, resumo de desempenho e paginação |
 | `GET /openapi.json` | Documento OpenAPI 3.1 de todas as rotas |
 | `GET /v1/acervo` | Situação do banco: arquivo em uso, quando foi gerado e quando será atualizado |
 | `GET /v1/clube` | Dados gerais do clube |
