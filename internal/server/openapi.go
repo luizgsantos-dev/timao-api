@@ -13,11 +13,12 @@ import (
 
 // doc descreve uma rota para o OpenAPI.
 type doc struct {
-	resumo    string
-	descricao string
-	params    []schema // parâmetros de query (os de caminho saem do padrão da rota)
-	resposta  schema   // schema da resposta 200
-	erros     []int
+	resumo       string
+	descricao    string
+	params       []schema // parâmetros de query (os de caminho saem do padrão da rota)
+	resposta     schema   // schema da resposta 200
+	tipoConteudo string   // padrão: application/json
+	erros        []int
 }
 
 type rotaDoc struct {
@@ -81,9 +82,13 @@ func (s *Server) openAPI() schema {
 		if len(params) > 0 {
 			op["parameters"] = params
 		}
+		tipo := r.doc.tipoConteudo
+		if tipo == "" {
+			tipo = "application/json"
+		}
 		respostas := schema{"200": schema{
 			"description": "OK",
-			"content":     schema{"application/json": schema{"schema": r.doc.resposta}},
+			"content":     schema{tipo: schema{"schema": r.doc.resposta}},
 		}}
 		for _, c := range r.doc.erros {
 			respostas[strconv.Itoa(c)] = schema{"description": descricaoErros[c],
@@ -126,7 +131,7 @@ func grupo(caminho string) string {
 	case strings.HasPrefix(caminho, "/v1/feminino"):
 		return "Feminino"
 	case caminho == "/" || caminho == "/healthz" || strings.HasPrefix(caminho, "/v1/estadio") ||
-		caminho == "/v1/feriados" || caminho == "/v1/acervo" || caminho == "/openapi.json" || caminho == "/docs":
+		caminho == "/v1/feriados" || caminho == "/v1/acervo" || caminho == "/openapi.json" || caminho == "/docs" || caminho == "/app/":
 		return "Geral"
 	default:
 		return "Masculino"
