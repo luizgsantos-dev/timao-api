@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"timao-api/internal/acervo"
@@ -13,6 +14,7 @@ import (
 	"timao-api/internal/brasilapi"
 	"timao-api/internal/data"
 	"timao-api/internal/jogos"
+	"timao-api/web"
 )
 
 const version = "0.1.0"
@@ -79,6 +81,20 @@ func (s *Server) Handler() http.Handler {
 	s.handle(mux, "GET /docs", "", doc{resumo: "Documentação navegável (Swagger UI)",
 		resposta: schema{"type": "string", "description": "Página HTML."}}, s.paginaDocs)
 
+	front := web.Handler()
+	s.handle(mux, "GET /app/{$}", "", doc{resumo: "Página inicial do Timão",
+		resposta: schema{"type": "string", "description": "Página HTML."}, tipoConteudo: "text/html"}, web.Pagina("index.html", "inicio", "Início"))
+	s.handle(mux, "GET /app/partidas/{$}", "", doc{resumo: "Página de partidas do Timão",
+		resposta: schema{"type": "string", "description": "Página HTML."}, tipoConteudo: "text/html"}, web.Pagina("partidas.html", "partidas", "Partidas"))
+	s.handle(mux, "GET /app/titulos/{$}", "", doc{resumo: "Página de títulos do Timão",
+		resposta: schema{"type": "string", "description": "Página HTML."}, tipoConteudo: "text/html"}, web.Pagina("titulos.html", "titulos", "Títulos"))
+	mux.Handle("GET /app/estilos.css", front)
+	mux.Handle("GET /app/comum.js", front)
+	mux.Handle("GET /app/inicio.js", front)
+	mux.Handle("GET /app/partidas.js", front)
+	mux.Handle("GET /app/titulos.js", front)
+	mux.Handle("GET /app/fonts/{arquivo}", front)
+
 	s.registrarTime(mux, secaoMasculino)
 	s.registrarTime(mux, secaoFeminino)
 
@@ -106,7 +122,7 @@ func (s *Server) Handler() http.Handler {
 // exemplo é uma query string ilustrativa, que só aparece na lista.
 func (s *Server) handle(mux *http.ServeMux, pattern, exemplo string, d doc, h http.HandlerFunc) {
 	mux.HandleFunc(pattern, h)
-	s.rotas = append(s.rotas, pattern+exemplo)
+	s.rotas = append(s.rotas, strings.TrimSuffix(pattern, "{$}")+exemplo)
 	s.documentar(pattern, d)
 }
 

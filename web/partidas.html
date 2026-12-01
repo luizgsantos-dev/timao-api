@@ -1,0 +1,50 @@
+{{define "conteudo"}}
+  <main class="largura partidas">
+    <h1 class="titulo-secao">Partidas</h1>
+    <div id="ultima-partida"></div>
+
+    <details class="filtros-partidas" open>
+      <summary class="rotulo" id="titulo-filtros">Filtros</summary>
+      <form id="filtros-partidas" aria-label="Filtros de partidas">
+        <label class="rotulo">
+          Temporada
+          <select name="temporada">
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <label class="rotulo">
+          Competição
+          <input type="search" name="competicao">
+        </label>
+        <label class="rotulo">
+          Adversário
+          <input type="search" name="adversario">
+        </label>
+        <label class="rotulo">
+          Mando
+          <select name="mando">
+            <option value="">Todos</option>
+            <option value="casa">Casa</option>
+            <option value="fora">Fora</option>
+            <option value="neutro">Neutro</option>
+          </select>
+        </label>
+        <label class="rotulo">
+          Resultado
+          <select name="resultado">
+            <option value="">Todos</option>
+            <option value="vitoria">Vitória</option>
+            <option value="empate">Empate</option>
+            <option value="derrota">Derrota</option>
+          </select>
+        </label>
+        <button type="button" class="botao-texto" id="limpar-filtros">Limpar filtros</button>
+      </form>
+      <div id="erro-temporadas" aria-live="polite"></div>
+    </details>
+
+    <section id="dados-partidas" aria-label="Partidas e resumo"></section>
+    <span id="estado-partidas" class="so-leitor" role="status"></span>
+    <noscript>Ative o JavaScript para consultar e filtrar as partidas.</noscript>
+  </main>
+{{end}}

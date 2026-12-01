@@ -22,6 +22,12 @@ docker run -d -p 8080:8080 -v timao-dados:/dados --name timao-api timao-api
 
 Documentação navegável (Swagger UI): <http://localhost:8080/docs>. O documento OpenAPI 3.1 fica em `/openapi.json`.
 
+Abra <http://localhost:8080/app/> para ver a Início, alternar entre Masculino e Brabas e sortear ídolos. Para testar o cartaz e a lista quando as datas do calendário de exemplo já tiverem passado, use `JOGOS_FILE` com jogos futuros das duas categorias.
+
+Com o acervo disponível, abra <http://localhost:8080/app/partidas/> para consultar as partidas. A URL guarda a categoria, os filtros e a página exibida. Use o link para compartilhar uma busca.
+
+Em <http://localhost:8080/app/titulos/>, filtre as conquistas por tipo e escopo ou abra uma competição para consultar as edições, notas e créditos da fonte.
+
 Teste rápido:
 
 ```bash
@@ -93,6 +99,9 @@ O comando `go run ./cmd/importar` continua servindo para gerar o banco à mão. 
 | `GET /` | Nome, versão, bordão e lista de rotas |
 | `GET /healthz` | Health check |
 | `GET /docs` | Documentação navegável (Swagger UI), nas cores do clube |
+| `GET /app/` | Início do front-end, com próximos jogos e sorteio de ídolos do masculino e das Brabas |
+| `GET /app/partidas/` | Partidas do acervo, com filtros, resumo de desempenho e paginação |
+| `GET /app/titulos/` | Lista e detalhe dos títulos do acervo, com filtros por tipo e escopo |
 | `GET /openapi.json` | Documento OpenAPI 3.1 de todas as rotas |
 | `GET /v1/acervo` | Situação do banco: arquivo em uso, quando foi gerado e quando será atualizado |
 | `GET /v1/clube` | Dados gerais do clube |
@@ -175,6 +184,7 @@ internal/brasilapi/          cliente da Brasil API com cache em memória (sucess
 internal/jogos/              calendário de jogos lido de um arquivo JSON (com validação)
 internal/server/             rotas, handlers, middlewares (log, recover, header) e testes
 internal/acervo/             consultas ao timao.db (pessoas, partidas, gols, artilharia, títulos)
+web/                         HTML, CSS, JS e fontes locais embutidos no binário Go
 ```
 
 A `BrasilAPI` é uma interface em `internal/server`, então os handlers são testados com um fake, sem acesso à rede.
