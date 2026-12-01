@@ -155,6 +155,19 @@ h2, .titulo-secao {
 .cartaz .quando p { font: 600 20px/1.05 var(--titulo); letter-spacing: .08em; }
 .cartaz .quando { text-transform: uppercase; }
 .cartaz .confronto { font: 600 40px/1.05 var(--titulo); text-transform: uppercase; }
+.quando-com-placar {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 4px 24px;
+}
+.quando-com-placar p { grid-row: 2; }
+.placar-cartaz {
+  grid-column: 2;
+  grid-row: 1;
+  font: 600 64px/1 var(--titulo);
+  white-space: nowrap;
+}
 
 .cartaz .meta {
   grid-column: 1 / -1;
@@ -267,7 +280,7 @@ footer { border-top: 3px double var(--preto); }
   font-size: 14px;
 }
 
-.partidas {
+.partidas, .titulos {
   padding-block: 48px 64px;
   overflow-wrap: anywhere;
 }
@@ -379,6 +392,55 @@ footer { border-top: 3px double var(--preto); }
 .fontes-partidas summary { padding-block: 12px; cursor: pointer; }
 .fontes-partidas ul { margin: 0; padding-left: 24px; }
 
+.abas-titulos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+  border-bottom: 1px solid var(--preto);
+}
+
+#tipos-titulos { margin-top: 24px; }
+#escopos-titulos { margin-top: 8px; }
+
+.abas-titulos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.abas-titulos a:hover, .abas-titulos a[aria-current] { border-color: var(--preto); }
+.cartaz-titulos { align-items: baseline; }
+.total-titulos { font: 600 20px/1.05 var(--titulo); text-transform: uppercase; }
+.numero-titulos { font-size: 64px; }
+.grupo-titulos, #voltar-titulos { margin-top: 24px; }
+#voltar-titulos { margin-bottom: 12px; }
+.titulos .botao-texto { display: inline-flex; align-items: center; }
+
+.linha-titulo, .linha-edicao {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--preto);
+}
+
+.linha-titulo { text-decoration: none; }
+.linha-edicao { grid-template-columns: 96px minmax(0, 1fr); }
+.quantidade-titulos { grid-row: span 2; text-align: right; font: 600 40px/1 var(--titulo); }
+.nome-competicao { font: 600 20px/1.2 var(--texto); text-decoration: underline; }
+.anos-titulos, .nota-titulo, .credito-titulo { color: var(--grafite); font-size: 14px; }
+.anos-titulos, .nota-titulo { grid-column: 2; }
+.linha-edicao a { display: inline-flex; justify-self: start; align-items: center; min-height: 44px; }
+.linha-edicao .quantidade-titulos { grid-row: 1; white-space: nowrap; overflow-wrap: normal; }
+.nota-titulo { margin-top: 4px; }
+.nota-titulo strong { font-weight: 600; }
+.credito-titulo { margin-top: 24px; }
+
 @media (max-width: 720px) {
   .largura { padding-inline: 16px; }
   .cabecalho { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-top: 12px; }
@@ -390,6 +452,8 @@ footer { border-top: 3px double var(--preto); }
   .jogos, .idolo { grid-column: 1; }
   .cartaz { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding: 16px; }
   .cartaz time { font-size: 40px; }
+  .quando-com-placar { justify-content: start; column-gap: 16px; }
+  .placar-cartaz { font-size: 40px; }
   .cartaz .confronto { font-size: 28px; }
   .cartaz .meta { column-gap: 16px; }
   .linha { grid-template-columns: 56px minmax(0, 1fr) 56px; }
@@ -401,13 +465,14 @@ footer { border-top: 3px double var(--preto); }
   .apelido { font-size: 40px; }
   .botao { width: 100%; }
   .esqueleto { grid-template-columns: 56px minmax(0, 1fr); }
-  .partidas { padding-top: 24px; }
+  .partidas, .titulos { padding-top: 24px; }
   .filtros-partidas { border-block: 1px solid var(--preto); }
   .filtros-partidas > summary { display: list-item; min-height: 44px; padding: 12px 0; cursor: pointer; }
   #filtros-partidas { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 8px 16px; }
+  .resumo-partidas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .resumo-partidas div { padding-inline: 8px; }
-  .resumo-partidas dd { font-size: 28px; }
-  .resumo-partidas .gols-resumo { font-size: 20px; }
+  .resumo-partidas dd { font-size: 28px; white-space: nowrap; }
+  .resumo-partidas .gols-resumo { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--preto); }
   .tabela-partidas, .tabela-partidas tbody { display: block; }
   .tabela-partidas thead {
     position: absolute;
@@ -433,4 +498,8 @@ footer { border-top: 3px double var(--preto); }
   .tabela-partidas .placar { font-size: 20px; }
   .paginacao { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .paginacao .faixa-pagina { grid-column: 1 / -1; grid-row: 1; }
+  .abas-titulos { column-gap: 16px; }
+  .linha-titulo { grid-template-columns: 48px minmax(0, 1fr); }
+  .linha-edicao { grid-template-columns: 72px minmax(0, 1fr); }
+  .quantidade-titulos { font-size: 28px; }
 }

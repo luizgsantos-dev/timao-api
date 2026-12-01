@@ -13,6 +13,9 @@ const blocoCartaz = document.querySelector("#ultima-partida");
 const dados = document.querySelector("#dados-partidas");
 const estadoPartidas = document.querySelector("#estado-partidas");
 const formatoNumero = new Intl.NumberFormat("pt-BR");
+const dataBrasilia = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit",
+});
 const limitePadrao = 50;
 const limiteMaximo = 200;
 const semPartidas = "Nenhuma partida com esses filtros.";
@@ -128,8 +131,8 @@ function resumoPartidas(resumo) {
     item.append(elemento("dt", "rotulo", rotulo), elemento("dd", "", valor));
     faixa.append(item);
   }
-  const gols = elemento("div");
-  const placarTotal = elemento("dd", "gols-resumo");
+  const gols = elemento("div", "gols-resumo");
+  const placarTotal = elemento("dd");
   placarTotal.append(`${formatar(resumo.gols_pro)}–`, elemento("wbr"), formatar(resumo.gols_contra));
   gols.append(elemento("dt", "rotulo", "Gols pró–contra"), placarTotal);
   faixa.append(gols);
@@ -273,8 +276,7 @@ function exibirPartidas(resposta, ultima) {
   if (ultima) {
     const { ano } = partesData(ultima.data);
     const competicao = [ultima.competicao, ultima.fase].filter(Boolean).join(" · ");
-    const detalhe = `${ano} · ${placar(ultima) || "Sem placar"}`;
-    blocoCartaz.replaceChildren(criarCartaz(ultima, detalhe, competicao, ultima.estadio || ultima.cidade));
+    blocoCartaz.replaceChildren(criarCartaz(ultima, ano, competicao, ultima.estadio || ultima.cidade, placar(ultima)));
   }
   dados.append(tabelaPartidas(partidas), paginacao(resposta));
   creditos(ultima ? [ultima, ...partidas] : partidas);
@@ -289,6 +291,23 @@ async function carregarTemporadas(categoria, signal) {
     preencherTemporadas(categoria, seletorTemporada.value);
   } catch (erro) {
     return erro;
+  }
+}
+
+async function ultimaDisputada(caminho, consulta, signal) {
+  const query = parametros({ ...consulta, pagina: 1, limite: 1 });
+  query.set("ate", dataBrasilia.format(new Date()));
+  const primeira = await consultar(caminho + query, signal);
+  if (!primeira.total || primeira.partidas[0]?.placar) return primeira.partidas[0];
+
+  // Um jogo de hoje ou um registro histórico pode ainda estar sem placar.
+  // Mantém os mesmos filtros e avança até encontrar o primeiro com placar.
+  query.set("limite", limitePadrao);
+  for (let pagina = 1; (pagina - 1) * limitePadrao < primeira.total; pagina++) {
+    query.set("pagina", pagina);
+    const { partidas } = await consultar(caminho + query, signal);
+    const disputada = partidas.find((partida) => partida.placar);
+    if (disputada || partidas.length < limitePadrao) return disputada;
   }
 }
 
@@ -309,9 +328,9 @@ async function carregarPartidas() {
   const temporadas = carregarTemporadas(consulta.categoria, signal);
 
   try {
-    const [resposta, primeira] = await Promise.all([
+    const [resposta, ultima] = await Promise.all([
       consultar(caminho + parametros(consulta), signal),
-      consulta.pagina > 1 ? consultar(caminho + parametros({ ...consulta, pagina: 1, limite: 1 }), signal) : null,
+      ultimaDisputada(caminho, consulta, signal),
     ]);
     if (signal.aborted) return;
     const ultimaPagina = Math.max(1, Math.ceil(resposta.total / resposta.limite));
@@ -319,7 +338,7 @@ async function carregarPartidas() {
       navegar({ ...consulta, pagina: ultimaPagina }, true);
       return;
     }
-    exibirPartidas(resposta, (primeira ?? resposta).partidas[0]);
+    exibirPartidas(resposta, ultima);
     const faixa = dados.querySelector(".faixa-pagina");
     estadoPartidas.textContent = faixa ? `Partidas: ${faixa.textContent}.` : semPartidas;
     temporadas.then((erro) => {

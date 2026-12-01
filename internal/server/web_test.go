@@ -11,8 +11,10 @@ func TestFront(t *testing.T) {
 	for _, caso := range []struct{ caminho, tipo, trecho string }{
 		{"/app/", "text/html", "Próximos jogos"},
 		{"/app/partidas/", "text/html", `href="/app/partidas/" aria-current="page"`},
+		{"/app/titulos/", "text/html", `href="/app/titulos/" aria-current="page"`},
 		{"/app/estilos.css", "text/css", "@font-face"},
 		{"/app/partidas.js", "text/javascript", "/partidas?"},
+		{"/app/titulos.js", "text/javascript", "/titulos"},
 		{"/app/fonts/barlow-condensed-600.woff2", "font/woff2", "wOF2"},
 	} {
 		t.Run(caso.caminho, func(t *testing.T) {

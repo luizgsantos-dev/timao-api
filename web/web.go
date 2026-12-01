@@ -8,7 +8,7 @@ import (
 	"net/http"
 )
 
-//go:embed layout.html index.html partidas.html estilos.css comum.js inicio.js partidas.js fonts
+//go:embed layout.html index.html partidas.html titulos.html estilos.css comum.js inicio.js partidas.js titulos.js fonts
 var arquivos embed.FS
 
 // Handler serve os arquivos estáticos embutidos.

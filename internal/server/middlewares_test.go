@@ -32,8 +32,8 @@ func TestMetodoNaoPermitido(t *testing.T) {
 
 func TestRotasListadasNaRaiz(t *testing.T) {
 	lista, _ := decode(t, get(t, novoHandler(fakeBrasil{}), "/"))["rotas"].([]any)
-	if len(lista) != 43 {
-		t.Fatalf("esperava 43 rotas, veio %d: %v", len(lista), lista)
+	if len(lista) != 44 {
+		t.Fatalf("esperava 44 rotas, veio %d: %v", len(lista), lista)
 	}
 	vistas := map[string]bool{}
 	for _, r := range lista {
@@ -43,6 +43,7 @@ func TestRotasListadasNaRaiz(t *testing.T) {
 		"GET /healthz",
 		"GET /app/",
 		"GET /app/partidas/",
+		"GET /app/titulos/",
 		"GET /v1/titulos?escopo=nacional",
 		"GET /v1/feminino/idolas/aleatoria",
 		"GET /v1/feminino/jogos?competicao=Campeonato Brasileiro Feminino",

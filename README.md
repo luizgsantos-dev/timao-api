@@ -26,6 +26,8 @@ Abra <http://localhost:8080/app/> para ver a Início, alternar entre Masculino e
 
 Com o acervo disponível, abra <http://localhost:8080/app/partidas/> para consultar as partidas. A URL guarda a categoria, os filtros e a página exibida. Use o link para compartilhar uma busca.
 
+Em <http://localhost:8080/app/titulos/>, filtre as conquistas por tipo e escopo ou abra uma competição para consultar as edições, notas e créditos da fonte.
+
 Teste rápido:
 
 ```bash
@@ -99,6 +101,7 @@ O comando `go run ./cmd/importar` continua servindo para gerar o banco à mão. 
 | `GET /docs` | Documentação navegável (Swagger UI), nas cores do clube |
 | `GET /app/` | Início do front-end, com próximos jogos e sorteio de ídolos do masculino e das Brabas |
 | `GET /app/partidas/` | Partidas do acervo, com filtros, resumo de desempenho e paginação |
+| `GET /app/titulos/` | Lista e detalhe dos títulos do acervo, com filtros por tipo e escopo |
 | `GET /openapi.json` | Documento OpenAPI 3.1 de todas as rotas |
 | `GET /v1/acervo` | Situação do banco: arquivo em uso, quando foi gerado e quando será atualizado |
 | `GET /v1/clube` | Dados gerais do clube |

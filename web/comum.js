@@ -83,13 +83,17 @@ export function confronto(jogo) {
     : `Corinthians × ${jogo.adversario}`;
 }
 
-export function criarCartaz(jogo, detalhe, competicao, local) {
+export function criarCartaz(jogo, detalhe, competicao, local, placar = "") {
   const { dia, mes } = partesData(jogo.data);
   const bloco = elemento("div", "cartaz");
   const quando = elemento("div", "quando");
   const data = elemento("time", "", `${dia} ${mes}`);
   data.dateTime = jogo.data;
   quando.append(data, elemento("p", "", detalhe));
+  if (placar) {
+    quando.classList.add("quando-com-placar");
+    quando.append(elemento("span", "placar-cartaz", placar));
+  }
 
   const meta = elemento("div", "meta");
   const mando = mandos[jogo.mando];
